@@ -1,0 +1,264 @@
+<div style="font-family: sans-serif; min-height: 100vh; background-color: #f4f6f9;">
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div style="display: flex; align-items: center; gap: 0.8rem;">
+      <h1 class="nav-title">UNEFA - Panel de Coordinación</h1>
+    </div>
+
+    <div class="nav-controls">
+      <span style="font-size: 0.85rem;" *ngIf="currentUser">
+        <strong>{{ currentUser.nombre }}</strong>
+      </span>
+
+      <button (click)="logout()" style="background-color: #dc3545; color: white; border: none; padding: 0.45rem 0.8rem; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 0.85rem;">
+        Cerrar Sesión
+      </button>
+
+      <div style="width: 44px; height: 44px; background: #fff; border-radius: 4px; display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 2px;">
+        <img src="unefa-logo.jpg" alt="UNEFA Logo" style="max-width: 100%; max-height: 100%; object-fit: contain;" onerror="this.onerror=null; this.src='assets/unefa-logo.jpg';" />
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTAINER -->
+  <main class="main-container">
+
+    <!-- HEADER CARD (Yellow Edit Button removed here as requested) -->
+    <div class="header-card">
+      <div>
+        <h2 style="color: #003366; margin: 0 0 0.3rem 0; font-size: 1.3rem;">Sistema de Gestión de Nómina Docente</h2>
+        <p style="color: #555; margin: 0; font-size: 0.85rem;">Clave primaria única: <strong>Cédula de Identidad</strong>.</p>
+      </div>
+    </div>
+
+    <!-- ACTION CARDS GRID -->
+    <div class="action-grid">
+
+      <div class="action-card">
+        <div style="font-size: 2.2rem; margin-bottom: 0.3rem;">📊</div>
+        <h3 style="color: #003366; margin: 0 0 0.3rem 0; font-size: 1.05rem;">Migrar Data (Excel)</h3>
+        <p style="color: #666; font-size: 0.8rem; margin: 0;">Importar datos directamente desde plantillas UNEFA.</p>
+        <label class="action-btn btn-migrar" style="display: inline-block; box-sizing: border-box; text-align: center; cursor: pointer;">
+          Migrar Data (Excel)
+          <input type="file" (change)="onFileSelected($event)" accept=".xlsx, .xls" style="display: none;" />
+        </label>
+      </div>
+
+      <div class="action-card">
+        <div style="font-size: 2.2rem; margin-bottom: 0.3rem;">➕</div>
+        <h3 style="color: #003366; margin: 0 0 0.3rem 0; font-size: 1.05rem;">Agregar Docente</h3>
+        <p style="color: #666; font-size: 0.8rem; margin: 0;">Formulario completo con todos los campos de la Sabana Docente.</p>
+        <button class="action-btn btn-agregar" (click)="openAddModal()">Agregar Docente</button>
+      </div>
+
+      <div class="action-card">
+        <div style="font-size: 2.2rem; margin-bottom: 0.3rem;">📥</div>
+        <h3 style="color: #003366; margin: 0 0 0.3rem 0; font-size: 1.05rem;">Descargar Excel (.xls)</h3>
+        <p style="color: #666; font-size: 0.8rem; margin: 0;">Exportar todos los registros almacenados en formato .xls editable.</p>
+        <button class="action-btn btn-descargar" (click)="exportToExcel()">Descargar Excel (.xls)</button>
+      </div>
+
+      <div class="action-card">
+        <div style="font-size: 2.2rem; margin-bottom: 0.3rem;">🗑️</div>
+        <h3 style="color: #003366; margin: 0 0 0.3rem 0; font-size: 1.05rem;">Gestionar y Borrar</h3>
+        <p style="color: #666; font-size: 0.8rem; margin: 0;">Selección múltiple y eliminación de registros.</p>
+        <button class="action-btn btn-borrar" (click)="openDeleteModal()">Gestionar y Borrar</button>
+      </div>
+
+    </div>
+
+    <!-- MAIN DATABASE TABLE -->
+    <div class="table-container">
+      <h3 style="color: #003366; margin-top: 0; font-size: 1.1rem;">Base de Datos Actual - Sabana Docente (Total: {{ docentesList.length }})</h3>
+
+      <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; margin-top: 0.8rem; font-size: 0.8rem; min-width: 750px;" *ngIf="docentesList.length > 0; else noData">
+          <thead>
+            <tr style="background-color: #003366; color: white; text-align: left;">
+              <th style="padding: 0.5rem;">Cédula</th>
+              <th style="padding: 0.5rem;">Apellidos</th>
+              <th style="padding: 0.5rem;">Nombres</th>
+              <th style="padding: 0.5rem;">Núcleo</th>
+              <th style="padding: 0.5rem;">Condición</th>
+              <th style="padding: 0.5rem;">Dedicación</th>
+              <th style="padding: 0.5rem;">Categoría</th>
+              <th style="padding: 0.5rem;">Asignaturas</th>
+              <th style="padding: 0.5rem; text-align: center;">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let docente of docentesList" style="border-bottom: 1px solid #eee;">
+              <td style="padding: 0.5rem;"><strong>{{ docente.cedula }}</strong></td>
+              <td style="padding: 0.5rem;">{{ docente.apellidos }}</td>
+              <td style="padding: 0.5rem;">{{ docente.nombres }}</td>
+              <td style="padding: 0.5rem;">{{ docente.nucleo }}</td>
+              <td style="padding: 0.5rem;">{{ docente.condicion }}</td>
+              <td style="padding: 0.5rem;">{{ docente.dedicacion }}</td>
+              <td style="padding: 0.5rem;">{{ docente.categoria }}</td>
+              <td style="padding: 0.5rem;">{{ docente.asignaturas }}</td>
+              <td style="padding: 0.5rem; text-align: center; white-space: nowrap;">
+                <!-- Row-level Edit Button Preserved -->
+                <button (click)="openEditModal(docente)" style="background: #ffc107; color: #212529; border: none; padding: 0.35rem 0.65rem; border-radius: 4px; font-weight: bold; cursor: pointer; margin-right: 0.3rem;">
+                  ✏️ Editar
+                </button>
+                <button (click)="deleteSingleDocente(docente.cedula)" style="background: #dc3545; color: white; border: none; padding: 0.35rem 0.65rem; border-radius: 4px; font-weight: bold; cursor: pointer;">
+                  🗑️ Borrar
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ng-template #noData>
+        <p style="color: #777; text-align: center; padding: 1.5rem 0;">No hay docentes registrados en la base de datos local.</p>
+      </ng-template>
+    </div>
+
+  </main>
+
+  <!-- FORM MODAL: AGREGAR DOCENTE -->
+  <div class="modal-overlay" *ngIf="showAddModal">
+    <div class="modal-content">
+      <h2 style="color: #003366; margin-top: 0; border-bottom: 2px solid #003366; padding-bottom: 0.5rem; font-size: 1.2rem;">Agregar Nuevo Docente</h2>
+
+      <form (ngSubmit)="submitAddDocente()">
+        <div class="grid-form">
+          <div><label>Cédula (*Key):</label><input type="text" [(ngModel)]="newDocente.cedula" name="cedula" required /></div>
+          <div><label>Nombres (*):</label><input type="text" [(ngModel)]="newDocente.nombres" name="nombres" required /></div>
+          <div><label>Apellidos (*):</label><input type="text" [(ngModel)]="newDocente.apellidos" name="apellidos" required /></div>
+          <div><label>Núcleo:</label><input type="text" [(ngModel)]="newDocente.nucleo" name="nucleo" /></div>
+          <div><label>Extensión:</label><input type="text" [(ngModel)]="newDocente.extension" name="extension" /></div>
+          <div><label>Fecha Nacimiento:</label><input type="text" [(ngModel)]="newDocente.fechaNacimiento" name="fechaNacimiento" /></div>
+          <div><label>N° de Hijos:</label><input type="text" [(ngModel)]="newDocente.numHijos" name="numHijos" /></div>
+          <div><label>N° Cuenta:</label><input type="text" [(ngModel)]="newDocente.numCuenta" name="numCuenta" /></div>
+          <div><label>Correo Electrónico:</label><input type="email" [(ngModel)]="newDocente.correo" name="correo" /></div>
+          <div><label>Teléfono:</label><input type="text" [(ngModel)]="newDocente.telefono" name="telefono" /></div>
+          <div><label>Dirección Actual:</label><input type="text" [(ngModel)]="newDocente.direccion" name="direccion" /></div>
+          <div><label>Cargo Colateral:</label><input type="text" [(ngModel)]="newDocente.cargoColateral" name="cargoColateral" /></div>
+          <div><label>Fecha Ingreso UNEFA:</label><input type="text" [(ngModel)]="newDocente.fechaIngreso" name="fechaIngreso" /></div>
+          <div><label>Condición:</label><input type="text" [(ngModel)]="newDocente.condicion" name="condicion" /></div>
+          <div><label>Dedicación:</label><input type="text" [(ngModel)]="newDocente.dedicacion" name="dedicacion" /></div>
+          <div><label>Categoría:</label><input type="text" [(ngModel)]="newDocente.categoria" name="categoria" /></div>
+          <div><label>Programa Dictado:</label><input type="text" [(ngModel)]="newDocente.programaDictado" name="programaDictado" /></div>
+          <div><label>Componente Docente:</label><input type="text" [(ngModel)]="newDocente.componenteDocente" name="componenteDocente" /></div>
+          <div><label>Perfil del Docente:</label><input type="text" [(ngModel)]="newDocente.perfilDocente" name="perfilDocente" /></div>
+          <div><label>Asignaturas:</label><input type="text" [(ngModel)]="newDocente.asignaturas" name="asignaturas" /></div>
+          <div><label>Inscrito PNIT/ONCTI:</label><input type="text" [(ngModel)]="newDocente.pnitOncti" name="pnitOncti" /></div>
+          <div><label>Investigación:</label><input type="text" [(ngModel)]="newDocente.investigacion" name="investigacion" /></div>
+          <div style="grid-column: 1 / -1;"><label>Observaciones:</label><input type="text" [(ngModel)]="newDocente.observaciones" name="observaciones" /></div>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1.2rem;">
+          <button type="button" (click)="closeAddModal()" style="background: #6c757d; color: white; border: none; padding: 0.5rem 1rem; border-radius: 4px; cursor: pointer;">Cancelar</button>
+          <button type="submit" style="background: #007bff; color: white; border: none; padding: 0.5rem 1rem; border-radius: 4px; font-weight: bold; cursor: pointer;">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- FORM MODAL: EDITAR DOCENTE -->
+  <div class="modal-overlay" *ngIf="showEditModal">
+    <div class="modal-content">
+      <h2 style="color: #003366; margin-top: 0; border-bottom: 2px solid #ffc107; padding-bottom: 0.5rem; font-size: 1.2rem;">Editar Datos de Docente</h2>
+
+      <form (ngSubmit)="submitEditDocente()">
+        <div class="grid-form">
+          <div><label>Cédula (*Key):</label><input type="text" [(ngModel)]="editingDocente.cedula" name="cedula" required /></div>
+          <div><label>Nombres (*):</label><input type="text" [(ngModel)]="editingDocente.nombres" name="nombres" required /></div>
+          <div><label>Apellidos (*):</label><input type="text" [(ngModel)]="editingDocente.apellidos" name="apellidos" required /></div>
+          <div><label>Núcleo:</label><input type="text" [(ngModel)]="editingDocente.nucleo" name="nucleo" /></div>
+          <div><label>Extensión:</label><input type="text" [(ngModel)]="editingDocente.extension" name="extension" /></div>
+          <div><label>Fecha Nacimiento:</label><input type="text" [(ngModel)]="editingDocente.fechaNacimiento" name="fechaNacimiento" /></div>
+          <div><label>N° de Hijos:</label><input type="text" [(ngModel)]="editingDocente.numHijos" name="numHijos" /></div>
+          <div><label>N° Cuenta:</label><input type="text" [(ngModel)]="editingDocente.numCuenta" name="numCuenta" /></div>
+          <div><label>Correo Electrónico:</label><input type="email" [(ngModel)]="editingDocente.correo" name="correo" /></div>
+          <div><label>Teléfono:</label><input type="text" [(ngModel)]="editingDocente.telefono" name="telefono" /></div>
+          <div><label>Dirección Actual:</label><input type="text" [(ngModel)]="editingDocente.direccion" name="direccion" /></div>
+          <div><label>Cargo Colateral:</label><input type="text" [(ngModel)]="editingDocente.cargoColateral" name="cargoColateral" /></div>
+          <div><label>Fecha Ingreso UNEFA:</label><input type="text" [(ngModel)]="editingDocente.fechaIngreso" name="fechaIngreso" /></div>
+          <div><label>Condición:</label><input type="text" [(ngModel)]="editingDocente.condicion" name="condicion" /></div>
+          <div><label>Dedicación:</label><input type="text" [(ngModel)]="editingDocente.dedicacion" name="dedicacion" /></div>
+          <div><label>Categoría:</label><input type="text" [(ngModel)]="editingDocente.categoria" name="categoria" /></div>
+          <div><label>Programa Dictado:</label><input type="text" [(ngModel)]="editingDocente.programaDictado" name="programaDictado" /></div>
+          <div><label>Componente Docente:</label><input type="text" [(ngModel)]="editingDocente.componenteDocente" name="componenteDocente" /></div>
+          <div><label>Perfil del Docente:</label><input type="text" [(ngModel)]="editingDocente.perfilDocente" name="perfilDocente" /></div>
+          <div><label>Asignaturas:</label><input type="text" [(ngModel)]="editingDocente.asignaturas" name="asignaturas" /></div>
+          <div><label>Inscrito PNIT/ONCTI:</label><input type="text" [(ngModel)]="editingDocente.pnitOncti" name="pnitOncti" /></div>
+          <div><label>Investigación:</label><input type="text" [(ngModel)]="editingDocente.investigacion" name="investigacion" /></div>
+          <div style="grid-column: 1 / -1;"><label>Observaciones:</label><input type="text" [(ngModel)]="editingDocente.observaciones" name="observaciones" /></div>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1.2rem;">
+          <button type="button" (click)="closeEditModal()" style="background: #6c757d; color: white; border: none; padding: 0.5rem 1rem; border-radius: 4px; cursor: pointer;">Cancelar</button>
+          <button type="submit" style="background: #ffc107; color: #212529; border: none; padding: 0.5rem 1rem; border-radius: 4px; font-weight: bold; cursor: pointer;">Actualizar Cambios</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MANAGE & DELETE MODAL -->
+  <div class="modal-overlay" *ngIf="showDeleteModal">
+    <div class="modal-content" style="max-width: 1200px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 2px solid #003366; padding-bottom: 0.5rem; flex-wrap: wrap; gap: 0.5rem;">
+        <h2 style="color: #003366; margin: 0; font-size: 1.2rem;">Gestionar y Borrar Registros</h2>
+        <button (click)="deleteSelectedDocentes()" style="background: #dc3545; color: white; border: none; padding: 0.45rem 0.9rem; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 0.85rem;">
+          🗑️ Eliminar Seleccionados
+        </button>
+      </div>
+
+      <div style="max-height: 55vh; overflow-x: auto; overflow-y: auto; border: 1px solid #ccc;">
+        <table style="width: 100%; border-collapse: collapse; font-size: 0.8rem; min-width: 1400px;">
+          <thead>
+            <tr style="background-color: #003366; color: white; text-align: left; position: sticky; top: 0; z-index: 10;">
+              <th style="padding: 0.5rem; width: 40px; text-align: center;">
+                <input type="checkbox" [(ngModel)]="selectAll" (change)="toggleSelectAll()" />
+              </th>
+              <th style="padding: 0.5rem;">CÉDULA (*Key)</th>
+              <th style="padding: 0.5rem;">APELLIDOS</th>
+              <th style="padding: 0.5rem;">NOMBRES</th>
+              <th style="padding: 0.5rem;">NÚCLEO</th>
+              <th style="padding: 0.5rem;">EXTENSIÓN</th>
+              <th style="padding: 0.5rem;">CORREO</th>
+              <th style="padding: 0.5rem;">TELÉFONO</th>
+              <th style="padding: 0.5rem;">CONDICIÓN</th>
+              <th style="padding: 0.5rem;">DEDICACIÓN</th>
+              <th style="padding: 0.5rem;">CATEGORÍA</th>
+              <th style="padding: 0.5rem;">ASIGNATURAS</th>
+              <th style="padding: 0.5rem; text-align: center;">ACCIÓN</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let docente of docentesList" style="border-bottom: 1px solid #ddd;">
+              <td style="padding: 0.4rem; text-align: center;">
+                <input type="checkbox" [(ngModel)]="docente.selected" />
+              </td>
+              <td style="padding: 0.2rem;"><input class="table-cell-input" [(ngModel)]="docente.cedula" (change)="onCellEdit()" style="font-weight: bold;" /></td>
+              <td style="padding: 0.2rem;"><input class="table-cell-input" [(ngModel)]="docente.apellidos" (change)="onCellEdit()" /></td>
+              <td style="padding: 0.2rem;"><input class="table-cell-input" [(ngModel)]="docente.nombres" (change)="onCellEdit()" /></td>
+              <td style="padding: 0.2rem;"><input class="table-cell-input" [(ngModel)]="docente.nucleo" (change)="onCellEdit()" /></td>
+              <td style="padding: 0.2rem;"><input class="table-cell-input" [(ngModel)]="docente.extension" (change)="onCellEdit()" /></td>
+              <td style="padding: 0.2rem;"><input class="table-cell-input" [(ngModel)]="docente.correo" (change)="onCellEdit()" /></td>
+              <td style="padding: 0.2rem;"><input class="table-cell-input" [(ngModel)]="docente.telefono" (change)="onCellEdit()" /></td>
+              <td style="padding: 0.2rem;"><input class="table-cell-input" [(ngModel)]="docente.condicion" (change)="onCellEdit()" /></td>
+              <td style="padding: 0.2rem;"><input class="table-cell-input" [(ngModel)]="docente.dedicacion" (change)="onCellEdit()" /></td>
+              <td style="padding: 0.2rem;"><input class="table-cell-input" [(ngModel)]="docente.categoria" (change)="onCellEdit()" /></td>
+              <td style="padding: 0.2rem;"><input class="table-cell-input" [(ngModel)]="docente.asignaturas" (change)="onCellEdit()" /></td>
+              <td style="padding: 0.4rem; text-align: center;">
+                <button (click)="deleteSingleDocente(docente.cedula)" style="background: #dc3545; color: white; border: none; padding: 0.25rem 0.5rem; border-radius: 4px; cursor: pointer;">
+                  🗑️
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; margin-top: 1.2rem;">
+        <button (click)="closeDeleteModal()" style="background: #003366; color: white; border: none; padding: 0.5rem 1.2rem; border-radius: 4px; font-weight: bold; cursor: pointer;">Guardar y Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+</div>
